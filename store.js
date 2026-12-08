@@ -4,7 +4,7 @@
 //     también sin señal en obra (guarda en el celular y sincroniza luego).
 //   - demo: todo en localStorage, para probar la app sin configurar nada.
 // =====================================================================
-import { firebaseConfig } from './firebase-config.js';
+import { firebaseConfig } from './firebase-config.js?v=202612080645';
 
 export async function createStore() {
   const forzarDemo = new URLSearchParams(location.search).has('demo');
@@ -60,6 +60,11 @@ async function firebaseStore() {
       const b = F.writeBatch(db);
       b.set(ref, { uid: u.id, nombre: u.nombre, partida, entrada: t, salida: null, horas: null });
       b.update(usuario(u.id), { abierto: ref.id });
+      return b.commit();
+    },
+    addRecords(lista) {
+      const b = F.writeBatch(db);
+      lista.forEach(r => b.set(F.doc(F.collection(db, 'registros')), r));
       return b.commit();
     },
     closeRecord(uid, id, t, horas) {
@@ -141,6 +146,7 @@ function demoStore() {
       db.registros[id] = { uid: u.id, nombre: u.nombre, partida, entrada: t, salida: null, horas: null };
       db.usuarios[u.id].abierto = id; return guardar();
     },
+    addRecords(lista) { lista.forEach(r => { db.registros[nuevoId()] = r; }); return guardar(); },
     closeRecord(uid, id, t, horas) {
       Object.assign(db.registros[id], { salida: t, horas });
       if (db.usuarios[uid]) db.usuarios[uid].abierto = null; return guardar();

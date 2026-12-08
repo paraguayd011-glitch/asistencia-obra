@@ -140,6 +140,13 @@ input:focus, select:focus { outline: 2px solid var(--accent); border-color: tran
 .tabbar button.on i { filter: none; opacity: 1; }
 .tabbar button.on span { border-bottom: 3px solid var(--accent); }
 
+.checks { max-height: 34vh; overflow-y: auto; border: 1px solid var(--line); border-radius: 10px; padding: .3rem .6rem; }
+.check { flex-direction: row; align-items: center; gap: .6rem; color: var(--ink); font-weight: 500; padding: .45rem 0; border-top: 1px solid var(--line); }
+.check:first-child { border-top: 0; }
+.check input { width: 20px; height: 20px; flex-shrink: 0; accent-color: var(--accent); }
+dialog .row label { flex: 1; }
+dialog { max-height: 92vh; overflow-y: auto; }
+
 /* Diálogo y aviso */
 dialog { border: 0; border-radius: var(--r); padding: 1.2rem; width: min(92vw, 420px); }
 dialog::backdrop { background: rgba(15,23,42,.55); }

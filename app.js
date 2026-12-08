@@ -3,7 +3,7 @@
 //  Compañeros: muestran su QR. Encargado: escanea ENTRADA y SALIDA.
 //  Horas = salida − entrada. % = horas / horas del que más tiene × 100.
 // =====================================================================
-import { createStore } from './store.js';
+import { createStore } from './store.js?v=202612080645';
 
 // ---- Datos que salen en el reporte impreso (puedes cambiarlos) -------
 const INFO = {
@@ -517,6 +517,10 @@ function renderRegistros(m) {
   let dia = '';
   m.innerHTML = `
     <section class="card">
+      <button class="btn" data-act="jornada-pasada">+ Registrar jornada pasada</button>
+      <p class="small muted">Para cargar horas de días anteriores (antes de usar la app) a varios compañeros a la vez.</p>
+    </section>
+    <section class="card">
       <label>Compañero
         <select data-change="filtro"><option value="">Todos</option>
           ${alumnos.map(u => `<option value="${u.id}" ${S.filtro === u.id ? 'selected' : ''}>${esc(u.nombre)}</option>`).join('')}
@@ -564,6 +568,64 @@ function editarRegistro(id) {
     }
     store.updateRecord(r.id, { partida: f.partida.value.trim(), entrada, salida: salida || null, horas: salida ? r4(horasEntre(entrada, salida)) : null }, r.uid, patch)
       .then(() => toast('Registro actualizado')).catch(fallo);
+  };
+  dlg.showModal();
+}
+
+/** Carga una jornada ya trabajada (fecha + hora de entrada y salida) a varios compañeros a la vez. */
+function jornadaPasada() {
+  const alumnos = S.users.filter(u => u.rol !== 'admin').sort((a, b) => a.nombre.localeCompare(b.nombre));
+  if (!alumnos.length) return toast('Aún no hay compañeros registrados. Pídeles que creen su cuenta primero.', 'err');
+  const d = new Date(); d.setDate(d.getDate() - 1);
+  const ayer = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  dlg.innerHTML = `
+  <form method="dialog" class="form">
+    <h3>Registrar jornada pasada</h3>
+    <label>Partida
+      <select name="partida">${PARTIDAS.map(p => `<option>${p}</option>`).join('')}</select></label>
+    <input name="otra" placeholder="Escribe la partida" hidden>
+    <label>Fecha<input name="fecha" type="date" value="${ayer}" required></label>
+    <div class="row">
+      <label>Entrada<input name="hIni" type="time" value="08:00" required></label>
+      <label>Salida<input name="hFin" type="time" value="12:00" required></label>
+    </div>
+    <p class="small" id="jp-horas"></p>
+    <div class="card-head"><b class="small">Compañeros (${alumnos.length})</b>
+      <span><a href="#" id="jp-todos" class="small">Todos</a> · <a href="#" id="jp-ninguno" class="small">Ninguno</a></span></div>
+    <div class="checks">${alumnos.map(u => `<label class="check"><input type="checkbox" name="uid" value="${u.id}" checked> ${esc(u.nombre)}</label>`).join('')}</div>
+    <p class="small muted">Si alguien llegó tarde o se fue antes, luego corriges su registro con «Editar».</p>
+    <div class="row"><button class="btn alt" value="cancel" formnovalidate>Cancelar</button><button class="btn" value="ok">Guardar</button></div>
+  </form>`;
+  const f = dlg.querySelector('form');
+  const calc = () => {
+    if (!f.fecha.value || !f.hIni.value || !f.hFin.value) return null;
+    const ini = new Date(`${f.fecha.value}T${f.hIni.value}`).getTime();
+    let fin = new Date(`${f.fecha.value}T${f.hFin.value}`).getTime();
+    if (fin <= ini) fin += 24 * 3.6e6; // terminó pasada la medianoche
+    return { ini, fin, h: horasEntre(ini, fin) };
+  };
+  const pintar = () => {
+    const c = calc(); const n = f.querySelectorAll('[name=uid]:checked').length;
+    $('#jp-horas', dlg).innerHTML = c ? `Duración: <b>${fmtDur(c.h)}</b> por compañero · ${n} seleccionado(s)` +
+      (new Date(c.fin).getDate() !== new Date(c.ini).getDate() ? ' · <b>termina al día siguiente</b>' : '') : '';
+  };
+  f.addEventListener('input', pintar);
+  f.partida.addEventListener('change', () => { f.otra.hidden = f.partida.value !== 'Otra'; });
+  $('#jp-todos', dlg).onclick = e => { e.preventDefault(); f.querySelectorAll('[name=uid]').forEach(c => (c.checked = true)); pintar(); };
+  $('#jp-ninguno', dlg).onclick = e => { e.preventDefault(); f.querySelectorAll('[name=uid]').forEach(c => (c.checked = false)); pintar(); };
+  pintar();
+  dlg.returnValue = '';
+  dlg.onclose = () => {
+    if (dlg.returnValue !== 'ok') return;
+    const c = calc();
+    const partida = f.partida.value === 'Otra' ? f.otra.value.trim() : f.partida.value;
+    const uids = [...f.querySelectorAll('[name=uid]:checked')].map(x => x.value);
+    if (!c || !partida) return toast('Completa la partida, la fecha y las horas.', 'err');
+    if (!uids.length) return toast('No seleccionaste a ningún compañero.', 'err');
+    if (c.fin > Date.now()) return toast('La salida no puede estar en el futuro.', 'err');
+    const lista = uids.map(uid => ({ uid, nombre: S.users.find(u => u.id === uid)?.nombre || '', partida,
+      entrada: c.ini, salida: c.fin, horas: r4(c.h), manual: true }));
+    store.addRecords(lista).then(() => toast(`Jornada registrada a ${uids.length} compañero(s) · ${fmtDur(c.h)} c/u`, 'ok')).catch(fallo);
   };
   dlg.showModal();
 }
@@ -648,6 +710,7 @@ const ACT = {
     toast('Salida registrada a todos', 'ok');
   },
   'add-user': () => agregarCompanero(),
+  'jornada-pasada': () => jornadaPasada(),
   'ver-registros': b => { S.filtro = b.dataset.uid; S.tab = 'registros'; renderTab(); window.scrollTo(0, 0); },
   editar: b => editarRegistro(b.dataset.id),
   borrar: b => {
