@@ -7,10 +7,10 @@
 //  (los datos solo se guardan en el navegador, sirve para probarla).
 // =====================================================================
 export const firebaseConfig = {
-  apiKey: "PEGAR_AQUI",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyCVq-95yqPgRE79xYG8sLzkbfnuVGO5jT8",
+  authDomain: "asistencia-obra-8fa3c.firebaseapp.com",
+  projectId: "asistencia-obra-8fa3c",
+  storageBucket: "asistencia-obra-8fa3c.firebasestorage.app",
+  messagingSenderId: "908758231489",
+  appId: "1:908758231489:web:c2985b28705a5108f2a740"
 };

@@ -1,6 +1,6 @@
 // Service worker: permite abrir la app sin internet.
 // Al publicar una nueva versión, cambia VERSION para refrescar la caché.
-const VERSION = 'asistencia-v1';
+const VERSION = 'asistencia-v2';
 const ARCHIVOS = [
   './', './index.html', './styles.css', './app.js', './store.js', './firebase-config.js',
   './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
