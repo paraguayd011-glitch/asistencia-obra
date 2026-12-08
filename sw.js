@@ -1,6 +1,6 @@
 // Service worker: permite abrir la app sin internet.
 // Al publicar una nueva versión, cambia VERSION para refrescar la caché.
-const VERSION = 'asistencia-v2';
+const VERSION = 'asistencia-v3';
 const ARCHIVOS = [
   './', './index.html', './styles.css', './app.js', './store.js', './firebase-config.js',
   './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
@@ -21,7 +21,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.origin === location.origin) {
     // Archivos propios: primero la red (para recibir actualizaciones), si no hay señal, la caché.
-    e.respondWith(fetch(req).then(res => {
+    e.respondWith(fetch(req, { cache: 'no-cache' }).then(res => {
       const copia = res.clone(); caches.open(VERSION).then(c => c.put(req, copia)); return res;
     }).catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match('./index.html'))));
   } else if (CDN.includes(url.hostname) && !url.pathname.includes('/firestore') ) {

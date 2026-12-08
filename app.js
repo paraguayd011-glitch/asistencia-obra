@@ -13,10 +13,15 @@ const INFO = {
   institucion: 'Universidad Nacional Intercultural de la Selva Central Juan Santos Atahualpa',
 };
 const PARTIDAS = [
-  'Trazo y replanteo', 'Excavación', 'Solado', 'Habilitación y colocación de acero',
-  'Encofrado', 'Vaciado de concreto', 'Desencofrado', 'Curado de concreto',
-  'Relleno y compactación', 'Albañilería', 'Limpieza de obra', 'Otra',
+  'Habilitación de acero',
+  'Excavación, encofrado y colado de cimiento corrido y zapatas',
+  'Desencofrado, encofrado y colado de sobrecimiento',
+  'Construcción de muro',
+  'Encofrado y vaciado de columnas',
+  'Otra',
 ];
+// Partida elegida; si la guardada ya no existe en la lista, se usa la primera.
+const partidaSel = () => { const p = localStorage.getItem('asis_partida'); return PARTIDAS.includes(p) ? p : PARTIDAS[0]; };
 const QR_PREFIX = 'OBRA1:';
 
 // ---- Utilidades ------------------------------------------------------
@@ -302,7 +307,7 @@ function renderTab() {
   const m = $('#admin-main'); if (!m) return;
   document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('on', b.dataset.t === S.tab));
   if (S.tab === 'escanear') {
-    const sel = localStorage.getItem('asis_partida') || 'Encofrado';
+    const sel = partidaSel();
     m.innerHTML = `
       <section class="card">
         <label>Partida que se está ejecutando
@@ -332,7 +337,7 @@ function actualizarTab() {
 
 // ---- Escanear --------------------------------------------------------
 function partidaActual() {
-  const sel = localStorage.getItem('asis_partida') || 'Encofrado';
+  const sel = partidaSel();
   return sel === 'Otra' ? (localStorage.getItem('asis_partida_otra') || '').trim() : sel;
 }
 
