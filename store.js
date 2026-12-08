@@ -4,7 +4,7 @@
 //     también sin señal en obra (guarda en el celular y sincroniza luego).
 //   - demo: todo en localStorage, para probar la app sin configurar nada.
 // =====================================================================
-import { firebaseConfig } from './firebase-config.js?v=202612080645';
+import { firebaseConfig } from './firebase-config.js?v=202612080658';
 
 export async function createStore() {
   const forzarDemo = new URLSearchParams(location.search).has('demo');

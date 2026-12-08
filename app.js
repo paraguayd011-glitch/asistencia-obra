@@ -3,7 +3,7 @@
 //  Compañeros: muestran su QR. Encargado: escanea ENTRADA y SALIDA.
 //  Horas = salida − entrada. % = horas / horas del que más tiene × 100.
 // =====================================================================
-import { createStore } from './store.js?v=202612080645';
+import { createStore } from './store.js?v=202612080658';
 
 // ---- Datos que salen en el reporte impreso (puedes cambiarlos) -------
 const INFO = {
@@ -317,7 +317,11 @@ function renderTab() {
         <p class="small muted">Se guarda en la entrada de cada compañero.</p>
       </section>
       <section class="card scan-card">
-        <div id="reader"></div>
+        <div class="visor" id="visor" hidden>
+          <div id="reader"></div>
+          <div class="marco"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><span class="laser"></span></div>
+          <p class="visor-hint">Centra el QR dentro del cuadro</p>
+        </div>
         <button class="btn big" id="btn-cam" data-act="cam">📷 Iniciar cámara</button>
         <p class="small muted center">1.er escaneo del día = <b class="ok-text">ENTRADA</b> · 2.º escaneo = <b class="out-text">SALIDA</b></p>
       </section>
@@ -382,15 +386,19 @@ const vistos = {};
 async function iniciarCam() {
   if (!window.Html5Qrcode) return toast('No cargó el lector de QR. Revisa tu conexión a internet.', 'err');
   const btn = $('#btn-cam'); if (btn) btn.disabled = true;
+  const visor = $('#visor');
+  if (visor) visor.hidden = false; // el visor debe verse ANTES de iniciar, si no el video queda con ancho 0
   try {
     scanner = new window.Html5Qrcode('reader', { verbose: false });
     await scanner.start(
       { facingMode: 'environment' },
-      { fps: 10, qrbox: (w, h) => { const s = Math.floor(Math.min(w, h) * 0.72); return { width: s, height: s }; } },
+      { fps: 12, aspectRatio: 1 },
       alLeer, () => { });
     escaneando = true;
+    visor?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   } catch (e) {
     scanner = null;
+    if (visor) visor.hidden = true;
     toast('No se pudo abrir la cámara. Da permiso de cámara a la app. ' + (e?.message || e), 'err');
   }
   if (btn) btn.disabled = false;
@@ -399,6 +407,7 @@ async function iniciarCam() {
 async function stopCam() {
   if (scanner && escaneando) { try { await scanner.stop(); scanner.clear(); } catch { } }
   scanner = null; escaneando = false; botonCam();
+  const visor = $('#visor'); if (visor) visor.hidden = true;
 }
 function botonCam() {
   const b = $('#btn-cam'); if (!b) return;

@@ -118,9 +118,22 @@ input:focus, select:focus { outline: 2px solid var(--accent); border-color: tran
 .actions .btn { margin-bottom: .5rem; }
 
 /* Escáner */
-.scan-card #reader { width: 100%; border-radius: 12px; overflow: hidden; margin-bottom: .8rem; background: #0f172a; }
-.scan-card #reader:empty { display: none; }
-.scan-card #reader video { border-radius: 12px; }
+/* Visor de cámara con cuadro de escaneo */
+.visor { position: relative; width: 100%; aspect-ratio: 1 / 1; border-radius: 14px; overflow: hidden; background: #0f172a; margin-bottom: .8rem; }
+.visor[hidden] { display: none; }
+.visor #reader { position: absolute; inset: 0; border: 0 !important; }
+.visor #reader video { width: 100% !important; height: 100% !important; object-fit: cover; display: block; }
+.visor #reader img, .visor #reader #qr-shaded-region { display: none !important; }
+.marco { position: absolute; left: 50%; top: 50%; width: 68%; aspect-ratio: 1 / 1; transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 100vmax rgba(15, 23, 42, .45); border-radius: 10px; pointer-events: none; }
+.marco i { position: absolute; width: 34px; height: 34px; border: 5px solid var(--accent); }
+.marco .c1 { left: -3px; top: -3px; border-right: 0; border-bottom: 0; border-top-left-radius: 12px; }
+.marco .c2 { right: -3px; top: -3px; border-left: 0; border-bottom: 0; border-top-right-radius: 12px; }
+.marco .c3 { left: -3px; bottom: -3px; border-right: 0; border-top: 0; border-bottom-left-radius: 12px; }
+.marco .c4 { right: -3px; bottom: -3px; border-left: 0; border-top: 0; border-bottom-right-radius: 12px; }
+.laser { position: absolute; left: 8%; right: 8%; height: 2px; background: #ef4444; box-shadow: 0 0 8px #ef4444; animation: laser 2s ease-in-out infinite; }
+@keyframes laser { 0%, 100% { top: 10%; } 50% { top: 88%; } }
+.visor-hint { position: absolute; left: 0; right: 0; bottom: .6rem; margin: 0 !important; text-align: center; color: #fff; font-size: .85rem; font-weight: 600; text-shadow: 0 1px 3px #000; }
 .scan-card p { margin: .6rem 0 0; }
 .resultado { border-radius: var(--r); padding: 1.1rem; margin-bottom: 1rem; text-align: center; animation: entra .25s ease-out; }
 .resultado span { display: block; font-weight: 900; letter-spacing: .08em; font-size: .9rem; }
